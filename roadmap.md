@@ -14,3 +14,4 @@
 - [ ] Adaptar cambios disponibles de main: insumos, recetas y ciclo de cotizaciones
 - [ ] Aplicar y verificar migraciones faltantes; probar solicitud, precio y respuesta del cliente
 - [ ] Guardar adaptaciones y documentar límite de sincronización remota
+- [ ] Completar filtro mensual del historial con pedidos e ingresos separados por moneda

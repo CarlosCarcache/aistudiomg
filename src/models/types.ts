@@ -14,7 +14,9 @@ export type NewChat = Database["public"]["Tables"]["chats"]["Insert"];
 export type NewChatMessage = Database["public"]["Tables"]["chat_messages"]["Insert"];
 
 export type OrderStatus = Database["public"]["Enums"]["order_status"];
-export type QuoteStatus = NonNullable<Database["public"]["Tables"]["orders"]["Row"]["quote_status"]>;
+export type QuoteStatus = NonNullable<
+  Database["public"]["Tables"]["orders"]["Row"]["quote_status"]
+>;
 export type Client = Database["public"]["Tables"]["clients"]["Row"];
 export type Employee = Database["public"]["Tables"]["employees"]["Row"];
 export type Order = Database["public"]["Tables"]["orders"]["Row"];

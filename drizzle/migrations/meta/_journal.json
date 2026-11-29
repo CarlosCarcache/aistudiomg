@@ -85,6 +85,13 @@
       "when": 1795836855123,
       "tag": "0011_bind_quotes_to_exact_share",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795934469056,
+      "tag": "0012_allow_owned_quote_reference_reads",
+      "breakpoints": true
     }
   ]
 }

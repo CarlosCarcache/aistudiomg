@@ -12,3 +12,4 @@
 - Store quote lifecycle and share capability on orders; shared functions must bind the exact share ID so multiple links cannot expose unrelated requests.
 - Store supplies and product recipes separately, with generated unit costs and same-category validation, to reuse catalog taxonomy and avoid stale calculations.
 - Verify administrative roles with the authenticated client before dynamically importing the privileged client in each handler; this keeps privileged modules out of browser bundles.
+- Keep monthly order filtering and completed-order revenue in the browser-safe order-history module so counts and separate currency totals use the same period.

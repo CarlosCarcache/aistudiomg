@@ -149,11 +149,7 @@ export const galleryController = {
     return data ?? [];
   },
 
-  async respondToSharedQuote(
-    token: string,
-    orderId: string,
-    accept: boolean,
-  ): Promise<void> {
+  async respondToSharedQuote(token: string, orderId: string, accept: boolean): Promise<void> {
     const { error } = await supabase.rpc("respond_to_shared_quote", {
       _token: token,
       _order_id: orderId,

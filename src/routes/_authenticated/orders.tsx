@@ -12,6 +12,7 @@ import { employeesController } from "@/controllers/employees.controller";
 import { catalogController } from "@/controllers/catalog.controller";
 import { galleryController } from "@/controllers/gallery.controller";
 import { CURRENCIES, formatMoney, orderTotal, type CurrencyCode } from "@/lib/money";
+import { filterOrdersByMonth, historyRevenue } from "@/lib/order-history";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,6 +72,7 @@ function OrdersPage() {
   const [sharedUrls, setSharedUrls] = useState<Record<string, string>>({});
   const [editingOrder, setEditingOrder] = useState<Order | null>(null);
   const [orderDialogOpen, setOrderDialogOpen] = useState(false);
+  const [historyMonth, setHistoryMonth] = useState("");
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -130,16 +132,22 @@ function OrdersPage() {
       .catch(() => {});
   }, []);
 
+  const filteredOrders = useMemo(
+    () => filterOrdersByMonth(orders, historyMonth),
+    [orders, historyMonth],
+  );
+  const revenue = useMemo(() => historyRevenue(filteredOrders), [filteredOrders]);
+
   const grouped = useMemo(
     () =>
       STATUSES.reduce<Record<OrderStatus, Order[]>>(
         (acc, s) => {
-          acc[s.value] = orders.filter((o) => o.status === s.value);
+          acc[s.value] = filteredOrders.filter((o) => o.status === s.value);
           return acc;
         },
         { nuevo: [], en_proceso: [], terminado: [] },
       ),
-    [orders],
+    [filteredOrders],
   );
 
   const clientName = (id: string) => {
@@ -188,7 +196,8 @@ function OrdersPage() {
             : {
                 price: price ? Number(price) : null,
                 currency: cur,
-                quantity: Math.max(1, Number(quantity) || 1),
+                quantity:
+                  editingOrder.request_type === "quote" ? 1 : Math.max(1, Number(quantity) || 1),
               }),
           category_id: categoryId || null,
           client_id: clientId || null,
@@ -338,7 +347,9 @@ function OrdersPage() {
                         </span>
                         <span className="text-sm font-medium">
                           {order.request_type === "quote"
-                            ? "Por cotizar"
+                            ? order.price == null
+                              ? "Por cotizar"
+                              : "Precio incluido"
                             : formatMoney(Number(item.price ?? 0), order.currency)}
                         </span>
                       </div>
@@ -453,7 +464,24 @@ function OrdersPage() {
         description="Controla los pedidos nuevos, en proceso y terminados."
       />
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="space-y-2">
+            <Label htmlFor="history-month">Mes del historial</Label>
+            <Input
+              id="history-month"
+              type="month"
+              value={historyMonth}
+              onChange={(event) => setHistoryMonth(event.target.value)}
+              className="w-48"
+            />
+          </div>
+          {historyMonth && (
+            <Button variant="outline" onClick={() => setHistoryMonth("")}>
+              Todos los meses
+            </Button>
+          )}
+        </div>
         <Button
           onClick={() => {
             resetForm();
@@ -463,6 +491,21 @@ function OrdersPage() {
           <Plus className="mr-2 h-4 w-4" /> Nuevo pedido
         </Button>
       </div>
+
+      <dl className="grid gap-4 border-y border-border py-4 sm:grid-cols-3">
+        <div>
+          <dt className="text-sm text-muted-foreground">Pedidos del período</dt>
+          <dd className="text-xl font-semibold">{filteredOrders.length}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-muted-foreground">Ingresos de terminados · C$</dt>
+          <dd className="text-xl font-semibold">{formatMoney(revenue.NIO, "NIO")}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-muted-foreground">Ingresos de terminados · $</dt>
+          <dd className="text-xl font-semibold">{formatMoney(revenue.USD, "USD")}</dd>
+        </div>
+      </dl>
 
       <Dialog
         open={orderDialogOpen}
@@ -594,8 +637,8 @@ function OrdersPage() {
                     placeholder="1"
                     disabled={Boolean(
                       editingOrder &&
-                      editingOrder.request_type !== "quote" &&
-                      Array.isArray(editingOrder.selected_images),
+                      (editingOrder.request_type === "quote" ||
+                        Array.isArray(editingOrder.selected_images)),
                     )}
                   />
                   {editingOrder &&

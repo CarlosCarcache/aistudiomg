@@ -370,6 +370,11 @@ function PublicGalleryPage() {
                       {quote.description && (
                         <p className="text-sm text-muted-foreground">{quote.description}</p>
                       )}
+                      {quote.notes && (
+                        <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">
+                          {quote.notes}
+                        </p>
+                      )}
                       {quote.price != null && (
                         <p className="text-lg font-semibold">
                           {formatMoney(quote.price, quote.currency)}

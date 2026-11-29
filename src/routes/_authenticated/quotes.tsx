@@ -36,8 +36,6 @@ export const Route = createFileRoute("/_authenticated/quotes")({
   }),
 });
 
-type QuoteTab = "solicitadas" | "esperando" | "cerradas";
-
 const quoteLabel = (status: QuoteStatus) => {
   switch (status) {
     case "solicitada":
@@ -58,6 +56,7 @@ function QuotesPage() {
   const [quotes, setQuotes] = useState<Order[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [shares, setShares] = useState<GalleryShare[]>([]);
+  const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
   const [prices, setPrices] = useState<Record<string, string>>({});
   const [currencies, setCurrencies] = useState<Record<string, CurrencyCode>>({});
   const [loading, setLoading] = useState(true);
@@ -66,7 +65,32 @@ function QuotesPage() {
   useEffect(() => {
     ordersController
       .listQuotes()
-      .then(setQuotes)
+      .then(async (rows) => {
+        setQuotes(rows);
+        const paths = rows.flatMap((quote) => [
+          ...(quote.image_url ? [quote.image_url] : []),
+          ...(Array.isArray(quote.selected_images)
+            ? quote.selected_images.flatMap((image) =>
+                image &&
+                typeof image === "object" &&
+                !Array.isArray(image) &&
+                typeof image.image_url === "string"
+                  ? [image.image_url]
+                  : [],
+              )
+            : []),
+        ]);
+        setImageUrls(
+          Object.fromEntries(
+            await Promise.all(
+              [...new Set(paths)].map(async (path) => [
+                path,
+                await galleryController.resolveUrl(path),
+              ]),
+            ),
+          ),
+        );
+      })
       .catch(() => toast.error("No se pudieron cargar las cotizaciones"))
       .finally(() => setLoading(false));
     clientsController
@@ -173,6 +197,48 @@ function QuotesPage() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
+                {quote.image_url && imageUrls[quote.image_url] && (
+                  <a
+                    href={imageUrls[quote.image_url]}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Abrir imagen adjunta"
+                  >
+                    <img
+                      src={imageUrls[quote.image_url]}
+                      alt="Imagen adjunta para cotizar"
+                      className="max-h-56 w-full rounded-md border border-border object-contain"
+                    />
+                  </a>
+                )}
+                {Array.isArray(quote.selected_images) && (
+                  <div className="space-y-2">
+                    {quote.selected_images.map((image, index) => {
+                      if (!image || typeof image !== "object" || Array.isArray(image)) return null;
+                      const path = typeof image.image_url === "string" ? image.image_url : "";
+                      const imageTitle = String(image.title ?? "Imagen compartida");
+                      return (
+                        <div key={index} className="flex items-center gap-3">
+                          {imageUrls[path] && (
+                            <a
+                              href={imageUrls[path]}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`Abrir ${imageTitle}`}
+                            >
+                              <img
+                                src={imageUrls[path]}
+                                alt={imageTitle}
+                                className="h-14 w-14 rounded object-cover"
+                              />
+                            </a>
+                          )}
+                          <span className="min-w-0 break-words text-sm">{imageTitle}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
                 {quote.description && (
                   <p className="text-sm text-muted-foreground">{quote.description}</p>
                 )}
