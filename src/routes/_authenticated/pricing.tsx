@@ -574,13 +574,7 @@ function SuggestedPricingPage() {
                     {productRecipes.length > 0 && (
                       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
                         <span className="text-sm">Margen estimado</span>
-                        <Badge
-                          variant={
-                            pricing.marginPct >= MINIMUM_PROFIT_MARGIN * 100
-                              ? "default"
-                              : "destructive"
-                          }
-                        >
+                        <Badge variant={pricing.belowMinimum ? "destructive" : "default"}>
                           {pricing.marginPct.toFixed(1)}%
                         </Badge>
                       </div>

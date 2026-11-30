@@ -1,10 +1,12 @@
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
 
-const token = process.env.SHARED_GALLERY_TEST_TOKEN;
-const creator = process.env.SHARED_GALLERY_TEST_CREATOR;
-const url = process.env.VITE_SUPABASE_URL;
-const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const token = process.env["SHARED_GALLERY_TEST_TOKEN"];
+const creator = process.env["SHARED_GALLERY_TEST_CREATOR"];
+const otherToken = process.env["SHARED_GALLERY_OTHER_TEST_TOKEN"];
+const quoteId = process.env["SHARED_GALLERY_TEST_QUOTE_ID"];
+const url = process.env["VITE_SUPABASE_URL"];
+const key = process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
 
 async function rpc(name: string, body: unknown) {
   if (!url || !key) throw new Error("Missing test configuration");
@@ -62,5 +64,32 @@ describe("shared category capability", { skip: !token || !creator }, () => {
     assert.equal(response.status, 400);
     const error = (await response.json()) as { message: string };
     assert.equal(error.message, "Las imágenes no pertenecen a este enlace");
+  });
+});
+
+describe("shared quote link isolation", { skip: !token || !otherToken || !quoteId }, () => {
+  it("shows the request only through its exact shared link", async () => {
+    const own = await rpc("get_shared_quotes", { _token: token });
+    assert.equal(own.status, 200);
+    const ownQuotes = (await own.json()) as { id: string }[];
+    assert.ok(ownQuotes.some((quote) => quote.id === quoteId));
+    const other = await rpc("get_shared_quotes", { _token: otherToken });
+    assert.equal(other.status, 200);
+    const otherQuotes = (await other.json()) as { id: string }[];
+    assert.equal(
+      otherQuotes.some((quote) => quote.id === quoteId),
+      false,
+    );
+  });
+
+  it("refuses a response from another shared link", async () => {
+    const response = await rpc("respond_to_shared_quote", {
+      _token: otherToken,
+      _order_id: quoteId,
+      _accept: true,
+    });
+    assert.equal(response.status, 400);
+    const error = (await response.json()) as { message: string };
+    assert.equal(error.message, "Cotización no disponible para responder");
   });
 });

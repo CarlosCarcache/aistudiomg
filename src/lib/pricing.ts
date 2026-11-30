@@ -27,6 +27,7 @@ export function calculateSuggestedPricing(
     dozenPrice: unitPrice * 12,
     quantityTotal: unitPrice * count,
     marginPct,
-    belowMinimum: cost > 0 && marginPct < MINIMUM_PROFIT_MARGIN * 100,
+    // Floating-point rounding must not flag the exact target margin as too low.
+    belowMinimum: cost > 0 && marginPct + 1e-9 < MINIMUM_PROFIT_MARGIN * 100,
   };
 }
