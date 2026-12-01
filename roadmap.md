@@ -8,10 +8,11 @@
 - [x] Corregir errores confirmados y ejecutar pruebas disponibles (4 pruebas; lint sin errores)
 - [x] Verificar navegación autenticada, respaldo descargado y pedido compartido recibido; guardar los cambios
 - [x] Corregir y probar las imágenes de carpetas compartidas desde Proyectos
-- [ ] Agregar solicitud de cotización con datos guardados del cliente no editables e imagen propia o compartida
-- [ ] Verificar recepción de la cotización y su imagen en Pedidos
+- [x] Agregar solicitud de cotización con datos guardados del cliente no editables e imagen propia o compartida
+- [x] Verificar recepción de la cotización y su imagen en Pedidos
 
-- [ ] Adaptar cambios disponibles de main: insumos, recetas y ciclo de cotizaciones
-- [ ] Aplicar y verificar migraciones faltantes; probar solicitud, precio y respuesta del cliente
-- [ ] Guardar adaptaciones y documentar límite de sincronización remota
-- [ ] Completar filtro mensual del historial con pedidos e ingresos separados por moneda
+- [x] Adaptar cambios disponibles de main: insumos, recetas y ciclo de cotizaciones
+- [x] Aplicar y verificar migraciones faltantes; probar solicitud, precio y respuesta del cliente
+- [x] Guardar adaptaciones y documentar límite de sincronización remota
+- [x] Completar filtro mensual del historial con pedidos e ingresos separados por moneda
+- [x] Ajustar Pedidos y Cotizaciones para pantallas de teléfono

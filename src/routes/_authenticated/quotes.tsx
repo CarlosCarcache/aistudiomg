@@ -349,7 +349,7 @@ function QuotesPage() {
         description="Revisa solicitudes, define el precio y da seguimiento a la respuesta del cliente."
       />
       <Tabs defaultValue="solicitadas">
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="solicitadas">Solicitadas ({groups.solicitadas.length})</TabsTrigger>
           <TabsTrigger value="esperando">
             Esperando respuesta ({groups.esperando.length})

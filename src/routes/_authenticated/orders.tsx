@@ -739,7 +739,7 @@ function OrdersPage() {
       </Dialog>
 
       <Tabs defaultValue="nuevo">
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto">
           {STATUSES.map((s) => (
             <TabsTrigger key={s.value} value={s.value}>
               {s.label} ({grouped[s.value].length})
