@@ -92,6 +92,13 @@
       "when": 1795934469056,
       "tag": "0012_allow_owned_quote_reference_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796104636427,
+      "tag": "0013_harden_module_permission_checks",
+      "breakpoints": true
     }
   ]
 }

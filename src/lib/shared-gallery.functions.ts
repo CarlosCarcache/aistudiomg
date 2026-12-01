@@ -54,9 +54,13 @@ export const getSharedGallery = createServerFn({ method: "GET" })
     const entries = await Promise.all(
       images.map(async (image) => {
         if (/^https?:/.test(image.image_url)) return [image.id, image.image_url] as const;
+        // Solo se firman rutas dentro de la carpeta del propietario de la imagen.
+        const path = image.image_url;
+        if (!path.startsWith(`${image.user_id}/`) || path.includes("..") || path.includes("//"))
+          return [image.id, ""] as const;
         const { data: signed, error: signingError } = await supabaseAdmin.storage
           .from("gallery")
-          .createSignedUrl(image.image_url, 3600);
+          .createSignedUrl(path, 120);
         if (signingError || !signed) throw new Error("No se pudo mostrar una imagen");
         const signedUrl = new URL(signed.signedUrl);
         const browserOrigin = new URL(import.meta.env.VITE_SUPABASE_URL);

@@ -70,7 +70,7 @@ export const catalogController = {
     return Promise.all(
       products.map(async (p) => {
         if (!p.image_url || /^(https?:|data:)/.test(p.image_url)) return p;
-        const { data } = await supabase.storage.from("products").createSignedUrl(p.image_url, 3600);
+        const { data } = await supabase.storage.from("products").createSignedUrl(p.image_url, 120);
         return { ...p, image_url: data?.signedUrl ?? p.image_url };
       }),
     );

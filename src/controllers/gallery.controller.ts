@@ -10,7 +10,7 @@ import type {
 } from "@/models/types";
 
 const BUCKET = "gallery";
-const YEAR = 60 * 60 * 24 * 365;
+const SIGNED_URL_TTL = 120; // enlaces cortos: un acceso retirado deja de servir enseguida
 
 export const galleryController = {
   async list(): Promise<GalleryImage[]> {
@@ -69,7 +69,7 @@ export const galleryController = {
   // Convierte una ruta del almacén en una URL visible (las URLs externas pasan igual).
   async resolveUrl(value: string): Promise<string> {
     if (/^(https?:|data:|blob:)/.test(value)) return value;
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(value, YEAR);
+    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(value, SIGNED_URL_TTL);
     if (error || !data) return "";
     return data.signedUrl;
   },
